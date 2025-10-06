@@ -1,5 +1,6 @@
 package dev.gaurav.dark.controller;
 
+import dev.gaurav.dark.common.ApiResponse;
 import dev.gaurav.dark.dto.AuthResponse;
 import dev.gaurav.dark.dto.LoginRequest;
 import dev.gaurav.dark.service.AuthService;
@@ -14,8 +15,8 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
     private final AuthService authService;
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
-        return ResponseEntity.ok().body(authService.login(request));
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.ok().body(ApiResponse.success(authService.login(request)));
     }
 
     @GetMapping("/test")

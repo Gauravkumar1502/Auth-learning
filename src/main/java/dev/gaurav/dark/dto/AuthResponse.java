@@ -1,15 +1,13 @@
 package dev.gaurav.dark.dto;
 
-import java.util.Set;
+import lombok.Builder;
 
+@Builder
 public record AuthResponse(
         String accessToken,
-        String tokenType,
-        String username,
-        String email,
-        Set<String> roles
+        long expiresIn,
+        String refreshToken,
+        long refreshExpiresIn,
+        String tokenType
 ) {
-    public static AuthResponse of(String token, String username, String email, Set<String> roles) {
-        return new AuthResponse(token, "Bearer", username, email, roles);
-    }
 }

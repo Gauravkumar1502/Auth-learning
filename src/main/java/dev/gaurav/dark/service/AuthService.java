@@ -25,23 +25,26 @@ public class AuthService {
     private final CustomUserDetailsService userDetailsService;
     private final UserService userService;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthResponse login(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.usernameOrEmail(), request.password())
         );
 
-        String username = authentication.getName();
-        userService.recordSuccessfulLogin(username);
+        userService.recordSuccessfulLogin(authentication.getName());
 
-        User user = userDetailsService.loadUserByUsername(username);
+        User user = (User) authentication.getPrincipal();
 
-        String token = jwtService.generateAccessToken(user);
-        Set<String> roles = user.getRoles()
-                .stream()
-                .map(Role::getName)
-                .collect(Collectors.toSet());
+        String accessToken = jwtService.generateAccessToken(user);
+        String refreshToken = jwtService.generateRefreshToken(user);
 
-        return AuthResponse.of(token, user.getUsername(), user.getEmail(), roles);
+        return AuthResponse.builder()
+                .accessToken(accessToken)
+                .expiresIn(jwtService.getTokenExpiryDuration().toSeconds())
+                .refreshToken(refreshToken)
+                .refreshExpiresIn(jwtService.getRefreshTokenExpiryDuration().toSeconds())
+                .tokenType("Bearer")
+                .build();
     }
 }

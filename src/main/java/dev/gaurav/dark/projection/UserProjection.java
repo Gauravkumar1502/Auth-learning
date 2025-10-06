@@ -1,7 +1,9 @@
 package dev.gaurav.dark.projection;
 
+import java.util.UUID;
+
 public interface UserProjection {
-    Long getId();
+    UUID getId();
     String getUsername();
     String getEmail();
 }

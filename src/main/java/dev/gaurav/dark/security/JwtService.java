@@ -25,6 +25,7 @@ import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.interfaces.RSAPublicKey;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -117,7 +118,7 @@ public class JwtService {
 
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer(jwtProperties.issuer())
-                .audience(java.util.List.of(jwtProperties.audience()))
+                .audience(List.of(jwtProperties.audience()))
                 .issuedAt(now)
                 .expiresAt(exp)
                 .id(jti)
@@ -218,5 +219,13 @@ public class JwtService {
     private String toX509Pem(PublicKey publicKey) {
         String base64 = Base64.getMimeEncoder(64, new byte[]{'\n'}).encodeToString(publicKey.getEncoded());
         return "-----BEGIN PUBLIC KEY-----\n" + base64 + "\n-----END PUBLIC KEY-----\n";
+    }
+
+    public Duration getTokenExpiryDuration() {
+        return Duration.ofMinutes(jwtProperties.accessTtlMinutes());
+    }
+
+    public Duration getRefreshTokenExpiryDuration() {
+        return Duration.ofDays(jwtProperties.refreshTtlDays());
     }
 }

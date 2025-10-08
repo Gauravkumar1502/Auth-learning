@@ -1,5 +1,6 @@
 package dev.gaurav.dark.security;
 
+import dev.gaurav.dark.dto.TokenData;
 import dev.gaurav.dark.entity.JwtKey;
 import dev.gaurav.dark.entity.User;
 import dev.gaurav.dark.properties.JwtProperties;
@@ -137,11 +138,11 @@ public class JwtService {
         return this.encoder.encode(JwtEncoderParameters.from(headers, claims.build())).getTokenValue();
     }
 
-    public String generateRefreshToken(User user) {
+    public TokenData generateRefreshToken(User user) {
         return generateRefreshToken(user, Map.of());
     }
 
-    public String generateRefreshToken(User user, Map<String, Object> additionalClaims) {
+    public TokenData generateRefreshToken(User user, Map<String, Object> additionalClaims) {
         Instant now = Instant.now();
         Instant exp = now.plus(jwtProperties.refreshTtlDays(), ChronoUnit.DAYS);
         String jti = UUID.randomUUID().toString();
@@ -162,8 +163,7 @@ public class JwtService {
                 .keyId(activeKey.getId().toString())
                 .build();
 
-        return this.encoder.encode(JwtEncoderParameters.from(headers, claims.build()))
-                .getTokenValue();
+        return new TokenData(this.encoder.encode(JwtEncoderParameters.from(headers, claims.build())).getTokenValue(), jti, exp);
     }
 
     public boolean isTokenValid(Jwt jwt) {

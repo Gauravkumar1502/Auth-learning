@@ -16,8 +16,8 @@ import java.time.Instant;
 @With
 public class UserMetadata extends BaseEntity {
 
-    @OneToOne
-    @JoinColumn(name = "user_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
 
     @Builder.Default

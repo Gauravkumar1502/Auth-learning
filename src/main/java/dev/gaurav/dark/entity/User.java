@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 @SuperBuilder
 public class User extends BaseEntity implements UserDetails {
-    @Column(unique = true, nullable = false, length = 50)
+    @Column(unique = true, length = 50)
     private String username;
 
     private String password;
@@ -57,10 +57,10 @@ public class User extends BaseEntity implements UserDetails {
     )
     private Set<Provider> providers = new HashSet<>();
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER, optional = false)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     private UserMetadata metadata;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     private UserProfile profile;
 
     @Override

@@ -1,6 +1,6 @@
 package dev.gaurav.dark.entity;
 
-import dev.gaurav.dark.enums.TokenTypeEnum;
+import dev.gaurav.dark.enums.TokenType;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -24,12 +24,12 @@ import java.time.Instant;
 public class Token extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private User user;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "token_type", nullable = false, length = 30)
-    private TokenTypeEnum tokenTypeEnum;
+    private TokenType tokenTypeEnum;
 
     @Column(name = "hashed_token", nullable = false, length = 64)
     private String hashedToken;

@@ -1,6 +1,6 @@
 package dev.gaurav.dark.enums;
 
-public enum TokenTypeEnum {
+public enum TokenType {
     ACCESS,
     REFRESH,
     PASSWORD_RESET,

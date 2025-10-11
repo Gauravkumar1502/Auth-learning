@@ -4,7 +4,7 @@ import dev.gaurav.dark.common.RequestContext;
 import dev.gaurav.dark.dto.TokenData;
 import dev.gaurav.dark.entity.Token;
 import dev.gaurav.dark.entity.User;
-import dev.gaurav.dark.enums.TokenTypeEnum;
+import dev.gaurav.dark.enums.TokenType;
 import dev.gaurav.dark.repository.TokenRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -26,7 +26,7 @@ public class TokenService {
     public void save(User user, TokenData refreshTokenData) {
         repository.save(Token.builder()
                 .user(user)
-                .tokenTypeEnum(TokenTypeEnum.REFRESH)
+                .tokenTypeEnum(TokenType.REFRESH)
                 .hashedToken(hashToken(refreshTokenData.token()))
                 .userAgent(requestContext.getUserAgent())
                 .ip(requestContext.getClientIp())

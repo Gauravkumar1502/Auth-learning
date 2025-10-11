@@ -32,7 +32,7 @@ public class Permission extends BaseEntity {
     private Boolean active = true;
 
     @Builder.Default
-    @OneToMany(mappedBy = "permission", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @OneToMany(mappedBy = "permission", fetch = FetchType.LAZY)
     private Set<RolePermission> rolePermissions = new HashSet<>();
 
     public String getName() {

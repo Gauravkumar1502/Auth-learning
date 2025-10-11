@@ -14,9 +14,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Entity
-@Table(name = "USERS", indexes = {
-        @Index(name = "idx_user_username", columnList = "username"),
-        @Index(name = "idx_user_email", columnList = "email")
+@Table(name = "USERS",
+        indexes = {
+            @Index(name = "idx_user_username", columnList = "username"),
+            @Index(name = "idx_user_email", columnList = "email")
 })
 @Getter
 @Setter
@@ -24,7 +25,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 @SuperBuilder
 public class User extends BaseEntity implements UserDetails {
-    @Column(unique = true, length = 50)
+    @Column(unique = true, length = 50, nullable = false)
     private String username;
 
     private String password;
@@ -49,19 +50,17 @@ public class User extends BaseEntity implements UserDetails {
     private Set<UserRole> userRoles = new HashSet<>();
 
     @Builder.Default
-    @ManyToMany
-    @JoinTable(
-            name = "USER_PROVIDERS",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "provider_id")
-    )
-    private Set<Provider> providers = new HashSet<>();
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private Set<UserProvider> userProviders = new HashSet<>();
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     private UserMetadata metadata;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     private UserProfile profile;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    private Set<Token> refreshTokens;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

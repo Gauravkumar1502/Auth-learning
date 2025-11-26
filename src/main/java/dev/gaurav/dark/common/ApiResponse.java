@@ -18,6 +18,10 @@ public record ApiResponse<T> (
         return new ApiResponse<>(true, 200, data, null, null, Instant.now());
     }
 
+    public static <T> ApiResponse<T> created(T data) {
+        return new ApiResponse<>(true, 201, data, null, null, Instant.now());
+    }
+
     public static <T> ApiResponse<T> success(int statusCode, T data) {
         return new ApiResponse<>(true, statusCode, data, null, null, Instant.now());
     }

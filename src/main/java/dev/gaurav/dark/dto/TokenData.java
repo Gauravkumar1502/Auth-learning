@@ -1,6 +1,8 @@
 package dev.gaurav.dark.dto;
 
-import java.time.Instant;
+import dev.gaurav.dark.enums.TokenType;
 
-public record TokenData(String token, String jti, Instant expiresAt) {
+import java.time.Duration;
+
+public record TokenData(TokenType tokenType, String token, String jti, Duration expiresIn) {
 }

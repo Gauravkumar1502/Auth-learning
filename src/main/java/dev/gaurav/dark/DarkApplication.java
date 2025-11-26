@@ -2,6 +2,7 @@ package dev.gaurav.dark;
 
 import dev.gaurav.dark.properties.CorsProperties;
 import dev.gaurav.dark.properties.JwtProperties;
+import dev.gaurav.dark.properties.ServerProperties;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -12,7 +13,11 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @EnableScheduling
 @SpringBootApplication
-@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
+@EnableConfigurationProperties({
+        CorsProperties.class,
+        JwtProperties.class,
+        ServerProperties.class
+})
 public class DarkApplication {
 
     public static void main(String[] args) {

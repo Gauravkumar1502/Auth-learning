@@ -3,6 +3,7 @@ package dev.gaurav.dark.security;
 import dev.gaurav.dark.dto.TokenData;
 import dev.gaurav.dark.entity.JwtKey;
 import dev.gaurav.dark.entity.User;
+import dev.gaurav.dark.enums.TokenType;
 import dev.gaurav.dark.properties.JwtProperties;
 import dev.gaurav.dark.repository.JwtKeyRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -123,7 +124,8 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(exp)
                 .id(jti)
-                .subject(user.getUsername())
+                .subject(user.getId().toString())
+                .claim("username", user.getUsername())
                 .claim("type", "access")
                 .claim("authorities", user.getAuthorities().stream()
                         .map(Object::toString)
@@ -144,7 +146,8 @@ public class JwtService {
 
     public TokenData generateRefreshToken(User user, Map<String, Object> additionalClaims) {
         Instant now = Instant.now();
-        Instant exp = now.plus(jwtProperties.refreshTtlDays(), ChronoUnit.DAYS);
+        Duration expiresIn = Duration.ofDays(jwtProperties.refreshTtlDays());
+        Instant exp = now.plus(expiresIn);
         String jti = UUID.randomUUID().toString();
 
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
@@ -153,7 +156,7 @@ public class JwtService {
                 .issuedAt(now)
                 .expiresAt(exp)
                 .id(jti)
-                .subject(user.getUsername())
+                .subject(user.getId().toString())
                 .claim("type", "refresh");
 
         additionalClaims.forEach(claims::claim);
@@ -163,7 +166,11 @@ public class JwtService {
                 .keyId(activeKey.getId().toString())
                 .build();
 
-        return new TokenData(this.encoder.encode(JwtEncoderParameters.from(headers, claims.build())).getTokenValue(), jti, exp);
+        return new TokenData(TokenType.REFRESH,
+                this.encoder.encode(JwtEncoderParameters.from(headers, claims.build())).getTokenValue(),
+                jti,
+                expiresIn
+        );
     }
 
     public boolean isTokenValid(Jwt jwt) {

@@ -7,7 +7,11 @@ import lombok.experimental.SuperBuilder;
 import java.time.Instant;
 
 @Entity
-@Table(name = "USER_METADATA")
+@Table(name = "USER_METADATA",
+        uniqueConstraints = {
+            @UniqueConstraint(name = "uc_user_metadata_user", columnNames = "user_id")
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,12 +21,12 @@ import java.time.Instant;
 public class UserMetadata extends BaseEntity {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false, updatable = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true, foreignKey = @ForeignKey(name = "FK_USER_METADATA_ON_USER"))
     private User user;
 
     @Builder.Default
     @Column(name = "email_verified", nullable = false)
-    private Boolean emailVerified = false;
+    private boolean emailVerified = false;
 
     @Column(name = "last_login")
     private Instant lastLogin;

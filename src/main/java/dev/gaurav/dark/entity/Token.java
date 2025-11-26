@@ -59,7 +59,7 @@ public class Token extends BaseEntity {
     @JoinColumn(name = "parent_id")
     private Token parentToken;
 
-    @Column(name = "jti", nullable = false, unique = true, length = 50)
+    @Column(name = "jti", unique = true, length = 50)
     private String jti;
 
     public boolean isRevoked() {

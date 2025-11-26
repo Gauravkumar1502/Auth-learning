@@ -29,8 +29,13 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             "WHERE u.username = :username")
     Optional<User> findByUsernameWithRoles(@Param("usernameOrEmail") String username);
 
-    @Query("SELECT u FROM User u JOIN FETCH u.userRoles ur JOIN FETCH ur.role r " +
-            "WHERE u.username = :usernameOrEmail OR u.email = :usernameOrEmail")
+    @Query("""
+            SELECT u FROM User u
+                  LEFT JOIN FETCH u.userRoles ur
+                  LEFT JOIN FETCH ur.role r
+                  LEFT JOIN FETCH r.rolePermissions rp
+                  LEFT JOIN FETCH rp.permission p
+                  WHERE u.email = :usernameOrEmail OR u.username = :usernameOrEmail""")
     Optional<User> findByUsernameOrEmailWithRoles(@Param("usernameOrEmail") String usernameOrEmail);
 
     @Query("SELECT u FROM User u WHERE u.metadata.lastLogin < :date")
@@ -41,4 +46,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     List<User> findByRoleName(@Param("roleName") String roleName);
 
     Page<UserProjection> findAllBy(Pageable pageable);
+
+    @Query("SELECT COUNT(u) FROM User u WHERE SUBSTRING(u.email, 1, LOCATE('@', u.email) - 1) = :localPart")
+    long countUserByLocalPart(@Param("localPart") String localPart);
+
 }

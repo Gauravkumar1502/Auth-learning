@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -35,15 +36,15 @@ public class User extends BaseEntity implements UserDetails {
 
     @Builder.Default
     @Column(name = "account_non_expired", nullable = false)
-    private Boolean accountNonExpired = true;
+    private boolean accountNonExpired = true;
 
     @Builder.Default
     @Column(name = "account_non_locked", nullable = false)
-    private Boolean accountNonLocked = true;
+    private boolean accountNonLocked = true;
 
     @Builder.Default
     @Column(name = "credentials_non_expired", nullable = false)
-    private Boolean credentialsNonExpired = true;
+    private boolean credentialsNonExpired = true;
 
     @Builder.Default
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
@@ -56,7 +57,7 @@ public class User extends BaseEntity implements UserDetails {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
     private UserMetadata metadata;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, optional = false, orphanRemoval = true)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private UserProfile profile;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
@@ -95,12 +96,23 @@ public class User extends BaseEntity implements UserDetails {
         return credentialsNonExpired;
     }
 
+    public void setMetadata(UserMetadata metadata) {
+        this.metadata = metadata;
+        if (metadata != null && metadata.getUser() == null) {
+            metadata.setUser(this);
+        }
+    }
+
     public void addRole(Role role) {
         UserRole userRole = UserRole.builder()
                 .user(this)
                 .role(role)
                 .build();
         this.userRoles.add(userRole);
+    }
+
+    public void addRoles(List<Role> roles) {
+        roles.forEach(this::addRole);
     }
 
     public void removeRole(Role role) {

@@ -25,6 +25,8 @@ public interface RoleRepository extends JpaRepository<Role, UUID> {
             "WHERE r.name = :name AND r.active = true")
     Optional<Role> findByNameWithPermissions(@Param("name") String name);
 
+    List<Role> findByActiveTrueAndIsDefaultTrue();
+
 //    @Query("SELECT r FROM Role r JOIN r.rolePermissions rp JOIN rp.permission p " +
 //            "WHERE p.name = :permissionName")
 //    List<Role> findByPermissionName(@Param("permissionName") String permissionName);

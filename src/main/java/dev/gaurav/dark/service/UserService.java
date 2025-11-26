@@ -1,9 +1,7 @@
 package dev.gaurav.dark.service;
 
-import dev.gaurav.dark.entity.Role;
-import dev.gaurav.dark.entity.User;
-import dev.gaurav.dark.entity.UserMetadata;
-import dev.gaurav.dark.entity.UserProfile;
+import dev.gaurav.dark.entity.*;
+import dev.gaurav.dark.exception.EmailAlreadyExistsException;
 import dev.gaurav.dark.projection.UserProjection;
 import dev.gaurav.dark.repository.RoleRepository;
 import dev.gaurav.dark.repository.UserRepository;
@@ -38,37 +36,28 @@ public class UserService {
         return userRepository.findAllBy(PageRequest.of(page, size));
     }
 
-    public User createUser(String username, String email, String password, String firstName, String lastName) {
-        if (userRepository.existsByUsername(username)) {
-            throw new IllegalArgumentException("Username already exists: " + username);
+    public User register(String email) {
+        email = email.trim().toLowerCase();
+        Optional<User> existingUser = userRepository.findByEmail(email);
+        if (existingUser.isPresent()) {
+            User user = existingUser.get();
+            if (user.getMetadata().isEmailVerified()) {
+                throw new EmailAlreadyExistsException();
+            } else {
+                return user;
+            }
+        } else {
+            String localPart = email.substring(0, email.indexOf('@'));
+            long totalUsersWithLocalPart = userRepository.countUserByLocalPart(localPart);
+            String username = localPart + (totalUsersWithLocalPart != 0 ? totalUsersWithLocalPart : "");
+            List<Role> defaultRoles = roleRepository.findByActiveTrueAndIsDefaultTrue();
+
+            UserMetadata userMetadata = UserMetadata.builder().build();
+            User newUser = User.builder().username(username).email(email).build();
+            newUser.setMetadata(userMetadata);
+            newUser.addRoles(defaultRoles);
+            return userRepository.save(newUser);
         }
-
-        if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email already exists: " + email);
-        }
-
-        User user = User.builder()
-                .username(username)
-                .email(email)
-                .password(passwordEncoder.encode(password))
-                .profile(UserProfile.builder()
-                        .firstName(firstName)
-                        .lastName(lastName)
-                        .build()
-                )
-                .accountNonExpired(true)
-                .accountNonLocked(true)
-                .credentialsNonExpired(true)
-                .metadata(UserMetadata.builder().build())
-                .build();
-
-        // Assign default roles
-        List<Role> defaultRoles = roleRepository.findByIsDefaultTrue();
-        defaultRoles.forEach(user::addRole);
-
-        User savedUser = userRepository.save(user);
-        log.info("Created new user: {}", savedUser.getUsername());
-        return savedUser;
     }
 
     @Transactional(readOnly = true)
